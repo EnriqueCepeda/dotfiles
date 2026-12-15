@@ -26,10 +26,13 @@ source ~/.env.zsh
 source ~/.keys.zsh
 
 # FUNCTIONS
-# gwtcd <branch>: cd to the worktree that has the branch, else check it out here
-gwtcd() {
+# gwtco <branch>: remove the worktree that has the branch, then check it out here
+gwtco() {
   local dir
   dir=$(git worktree list --porcelain | awk -v b="refs/heads/$1" \
     '/^worktree /{w=substr($0,10)} $1=="branch" && $2==b{print w}')
-  if [ -n "$dir" ]; then cd "$dir"; else git checkout "$1"; fi
+  if [ -n "$dir" ] && [ "$dir" != "$(git rev-parse --show-toplevel)" ]; then
+    git worktree remove "$dir" || return 1
+  fi
+  git checkout "$1"
 }
