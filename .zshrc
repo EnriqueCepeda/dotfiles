@@ -24,3 +24,15 @@ source ~/.env.zsh
 
 # PRIVATE KEYS
 source ~/.keys.zsh
+
+# FUNCTIONS
+# gwtco <branch>: remove the worktree that has the branch, then check it out here
+gwtco() {
+  local dir
+  dir=$(git worktree list --porcelain | awk -v b="refs/heads/$1" \
+    '/^worktree /{w=substr($0,10)} $1=="branch" && $2==b{print w}')
+  if [ -n "$dir" ] && [ "$dir" != "$(git rev-parse --show-toplevel)" ]; then
+    git worktree remove "$dir" || return 1
+  fi
+  git checkout "$1"
+}
