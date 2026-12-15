@@ -24,3 +24,12 @@ source ~/.env.zsh
 
 # PRIVATE KEYS
 source ~/.keys.zsh
+
+# FUNCTIONS
+# gwtcd <branch>: cd to the worktree that has the branch, else check it out here
+gwtcd() {
+  local dir
+  dir=$(git worktree list --porcelain | awk -v b="refs/heads/$1" \
+    '/^worktree /{w=substr($0,10)} $1=="branch" && $2==b{print w}')
+  if [ -n "$dir" ]; then cd "$dir"; else git checkout "$1"; fi
+}
